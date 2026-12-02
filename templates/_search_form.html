@@ -1,0 +1,35 @@
+<form class="grid search-grid" action="{{ url_for('search') }}" method="get">
+  <div>
+    <label for="from">Qayerdan</label>
+    <select id="from" name="from" required>
+      <option value="">Shaharni tanlang</option>
+      {% for code, a in cities %}<option value="{{ code }}" {% if (origin|default('TAS')) == code %}selected{% endif %}>{{ a.city }} · {{ code }}</option>{% endfor %}
+    </select>
+  </div>
+  <button type="button" class="swap" title="Almashtirish" aria-label="Shaharlarni almashtirish" onclick="const f=document.getElementById('from'),t=document.getElementById('to');[f.value,t.value]=[t.value,f.value]">⇄</button>
+  <div>
+    <label for="to">Qayerga</label>
+    <select id="to" name="to" required>
+      <option value="">Shaharni tanlang</option>
+      {% for code, a in cities %}<option value="{{ code }}" {% if dest|default('') == code %}selected{% endif %}>{{ a.city }} · {{ code }}</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="date">Sana</label>
+    <input id="date" type="date" name="date" min="{{ today }}" value="{{ day.isoformat() if day else today }}" required>
+  </div>
+  <div>
+    <label for="pax">Yo'lovchi</label>
+    <select id="pax" name="pax">
+      {% for n in range(1, 7) %}<option value="{{ n }}" {% if pax|default(1) == n %}selected{% endif %}>{{ n }}</option>{% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="fare">Klass</label>
+    <select id="fare" name="fare">
+      <option value="econom" {% if fare|default('econom') == 'econom' %}selected{% endif %}>Ekonom</option>
+      <option value="biznes" {% if fare|default('') == 'biznes' %}selected{% endif %}>Biznes</option>
+    </select>
+  </div>
+  <button class="btn" type="submit">Parvoz topish</button>
+</form>

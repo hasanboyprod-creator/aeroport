@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Mening bronim — NV Airways{% endblock %}
+{% block hero %}
+<section class="page-head">
+  <div class="wrap" style="max-width:520px">
+    <div class="eyebrow">Boshqaruv</div>
+    <h1>Mening bronim</h1>
+    <div class="muted">Bron kodi va telefon raqamingiz orqali chiptangizni toping.</div>
+  </div>
+</section>
+{% endblock %}
+{% block content %}
+<div class="wrap lift" style="max-width:520px;margin-bottom:56px">
+  <div class="card">
+    <form method="post" class="grid">
+      <div><label for="pnr">Bron kodi</label><input id="pnr" name="pnr" placeholder="ABC123" maxlength="6" style="text-transform:uppercase;letter-spacing:.15em" required></div>
+      <div><label for="phone">Telefon raqam</label><input id="phone" name="phone" data-phone value="+998" placeholder="+998 90 123 45 67" inputmode="tel" maxlength="17" required></div>
+      <button class="btn block lg" type="submit">Bronni topish</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

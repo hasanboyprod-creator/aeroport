@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Yo'lovchi ma'lumotlari — NV Airways{% endblock %}
+{% macro err(name) %}{% if errors.get(name) %}<div class="field-err">{{ errors[name] }}</div>{% endif %}{% endmacro %}
+{% macro cls(name) %}{{ 'invalid' if errors.get(name) }}{% endmacro %}
+{% block hero %}
+<section class="page-head">
+  <div class="wrap">
+    <div class="eyebrow">1-qadam · Yo'lovchilar</div>
+    <h1>{{ flight.origin_city }} — {{ flight.dest_city }}</h1>
+    <div class="muted">{{ flight.number }} · {{ flight.departure|uzdate }}, {{ flight.departure|hm }}</div>
+  </div>
+</section>
+{% endblock %}
+{% block content %}
+<div class="wrap">
+  <form class="layout lift" method="post" action="{{ url_for('book', flight_id=flight.id) }}" novalidate>
+    <input type="hidden" name="fare" value="{{ fare }}">
+    <input type="hidden" name="pax" value="{{ pax }}">
+    <div>
+      <div class="card">
+        <h2>Yo'lovchilar</h2>
+        <p class="muted" style="margin:-8px 0 18px">Ism va familiyani pasportdagidek lotin harflarida kiriting.</p>
+        {% for i in range(pax) %}
+        <div class="pax-block">
+          <h3><span class="num">{{ i + 1 }}</span> Yo'lovchi</h3>
+          <div class="grid g5">
+            <div>
+              <label>Familiya</label>
+              <input name="last_name_{{ i }}" class="{{ cls('last_name_%d'|format(i)) }}" value="{{ form.get('last_name_%d'|format(i), '') }}" placeholder="KARIMOV" autocomplete="family-name">
+              {{ err('last_name_%d'|format(i)) }}
+            </div>
+            <div>
+              <label>Ism</label>
+              <input name="first_name_{{ i }}" class="{{ cls('first_name_%d'|format(i)) }}" value="{{ form.get('first_name_%d'|format(i), '') }}" placeholder="ALISHER" autocomplete="given-name">
+              {{ err('first_name_%d'|format(i)) }}
+            </div>
+            <div>
+              <label>Pasport</label>
+              <input name="passport_{{ i }}" class="{{ cls('passport_%d'|format(i)) }}" value="{{ form.get('passport_%d'|format(i), '') }}" placeholder="AA1234567" maxlength="9" style="text-transform:uppercase">
+              {{ err('passport_%d'|format(i)) }}
+            </div>
+            <div>
+              <label>Tug'ilgan sana</label>
+              <input type="date" name="birth_{{ i }}" class="{{ cls('birth_%d'|format(i)) }}" value="{{ form.get('birth_%d'|format(i), '') }}" max="{{ today }}">
+              {{ err('birth_%d'|format(i)) }}
+            </div>
+            <div>
+              <label>Jinsi</label>
+              <div class="radio-row">
+                <label><input type="radio" name="gender_{{ i }}" value="M" {% if form.get('gender_%d'|format(i)) == 'M' %}checked{% endif %}> Erkak</label>
+                <label><input type="radio" name="gender_{{ i }}" value="F" {% if form.get('gender_%d'|format(i)) == 'F' %}checked{% endif %}> Ayol</label>
+              </div>
+              {{ err('gender_%d'|format(i)) }}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="card">
+        <h2>Aloqa ma'lumotlari</h2>
+        <div class="grid g2">
+          <div>
+            <label for="phone">Telefon raqam</label>
+            <input id="phone" name="phone" data-phone class="{{ cls('phone') }}" value="{{ form.get('phone', '+998') }}" placeholder="+998 90 123 45 67" inputmode="tel" autocomplete="tel" maxlength="17">
+            {{ err('phone') }}
+          </div>
+          <div>
+            <label for="email">Elektron pochta (ixtiyoriy)</label>
+            <input id="email" name="email" type="email" class="{{ cls('email') }}" value="{{ form.get('email', '') }}" placeholder="ism@pochta.uz" autocomplete="email">
+            {{ err('email') }}
+          </div>
+        </div>
+        <div style="margin-top:18px">
+          <label class="check"><input type="checkbox" name="agree" value="1" {% if form.get('agree') %}checked{% endif %}> Tashish shartlari va qaytarish qoidalari bilan tanishdim. Ma'lumotlar to'g'riligini tasdiqlayman.</label>
+          {{ err('agree') }}
+        </div>
+      </div>
+    </div>
+
+    <aside class="side">
+      <div class="card">
+        <div class="eyebrow">Buyurtma</div>
+        <h2 style="margin:6px 0 14px">{{ flight.origin }} → {{ flight.dest }}</h2>
+        <div class="summary-row"><span>Reys</span><b>{{ flight.number }}</b></div>
+        <div class="summary-row"><span>Sana</span><b>{{ flight.departure|uzdate }}</b></div>
+        <div class="summary-row"><span>Uchish</span><b>{{ flight.departure|hm }} · {{ flight.origin_city }}</b></div>
+        <div class="summary-row"><span>Qo'nish</span><b>{{ flight.arrival|hm }} · {{ flight.dest_city }}</b></div>
+        <div class="summary-row"><span>Klass</span><b>{{ fare_info.label }} · {{ fare_info.baggage }}</b></div>
+        <div class="summary-row"><span>Narx</span><b>{{ pax }} × {{ price|som }}</b></div>
+        <div class="summary-total"><span>Jami</span><b>{{ total|som }}</b></div>
+        <button class="btn block lg" style="margin-top:18px" type="submit">Bron qilish</button>
+        <p class="note" style="margin-bottom:0">Joy 30 daqiqa ushlab turiladi. Shu vaqt ichida CLIC orqali to'lang.</p>
+      </div>
+    </aside>
+  </form>
+</div>
+{% endblock %}

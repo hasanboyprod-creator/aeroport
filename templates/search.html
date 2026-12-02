@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}{{ airports[origin].city }} → {{ airports[dest].city }} — NV Airways{% endblock %}
+{% block hero %}
+<section class="page-head">
+  <div class="wrap">
+    <div class="eyebrow">{{ origin }} → {{ dest }}</div>
+    <h1>{{ airports[origin].city }} — {{ airports[dest].city }}</h1>
+    <div class="muted">{{ day.isoformat()|uzdate }} · {{ pax }} yo'lovchi · {{ fares[fare].label }}</div>
+  </div>
+</section>
+{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="card search-card lift">{% include "_search_form.html" %}</div>
+
+  <div class="toolbar">
+    <div class="days">
+      {% for d in days %}
+      <a class="{{ 'on' if d == day }}" href="{{ url_for('search', **{'from': origin, 'to': dest, 'date': d.isoformat(), 'pax': pax, 'fare': fare}) }}">{{ d.isoformat()|uzdate }}</a>
+      {% endfor %}
+    </div>
+    <div class="fare-tabs">
+      {% for key, f in fares.items() %}
+      <a class="{{ 'on' if key == fare }}" href="{{ url_for('search', **{'from': origin, 'to': dest, 'date': day.isoformat(), 'pax': pax, 'fare': key}) }}">{{ f.label }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% for f in flights %}
+  <div class="card flight">
+    <div>
+      <div class="times">
+        <div class="time"><b>{{ f.departure|hm }}</b><span>{{ f.origin_city }} · {{ f.origin }}</span></div>
+        <div class="path">{{ f.duration_min|dur }}<div class="bar"><span class="plane">✈</span></div>to'g'ridan-to'g'ri</div>
+        <div class="time right"><b>{{ f.arrival|hm }}</b><span>{{ f.dest_city }} · {{ f.dest }}</span></div>
+      </div>
+      <div class="meta">
+        <span><b>{{ f.number }}</b></span>
+        <span>{{ f.aircraft }}</span>
+        <span>Bagaj {{ fares[fare].baggage }}</span>
+        {% if f.closed %}<span class="tag err">Sotuv yopilgan</span>
+        {% elif f.seats_left < pax %}<span class="tag err">Joy qolmagan</span>
+        {% elif f.seats_left <= 9 %}<span class="tag">Faqat {{ f.seats_left }} ta joy</span>
+        {% elif loop.first %}<span class="tag gold">Eng erta reys</span>{% endif %}
+      </div>
+    </div>
+    <div class="price">
+      <div>
+        <b>{{ (f.prices[fare] * pax)|som }}</b>
+        <small>{% if pax > 1 %}{{ pax }} kishi · 1 kishi {{ f.prices[fare]|som }}{% else %}1 kishi uchun{% endif %}</small>
+      </div>
+      {% if not f.closed and f.seats_left >= pax %}
+      <a class="btn" href="{{ url_for('book', flight_id=f.id, fare=fare, pax=pax) }}">Tanlash</a>
+      {% else %}
+      <button class="btn" disabled>Tanlash</button>
+      {% endif %}
+    </div>
+  </div>
+  {% else %}
+  <div class="card empty"><h3>Reyslar topilmadi</h3>Bu sanaga reys yo'q. Yuqoridan boshqa sanani tanlab ko'ring.</div>
+  {% endfor %}
+  <div style="height:56px"></div>
+</div>
+{% endblock %}
